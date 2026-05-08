@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>От болот до прилавка • Бизнес охотника на мутантов</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ===== ЭКРАН ЗАГРУЗКИ ===== */
+    .loading-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      cursor: pointer;
+    }
+
+    .loading-toggle {
+      display: none;
+    }
+
+    .loading-toggle:checked ~ .loading-screen {
+      display: none;
+    }
+
+    .loading-content {
+      border: 4px solid #FFFFFF;
+      padding: 32px 24px;
+      background: #000000;
+      text-align: center;
+      box-shadow: 0 0 0 4px #000, 0 0 0 8px #FFFFFF;
+      max-width: 320px;
+      width: 90%;
+    }
+
+    .loading-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 12px;
+      color: #FFA500;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .loading-divider {
+      color: #FFFFFF;
+      font-size: 10px;
+      margin: 16px 0;
+      letter-spacing: 2px;
+    }
+
+    .loading-status {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      color: #FFFFFF;
+      margin-bottom: 24px;
+    }
+
+    .loading-ok {
+      display: inline-block;
+      border: 3px solid #FFFFFF;
+      padding: 8px 24px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 10px;
+      color: #FFFFFF;
+      background: #000;
+      cursor: pointer;
+      box-shadow: 4px 4px 0 #FFA500;
+    }
+
+    .loading-ok:hover {
+      background: #111;
+    }
+
+    .loading-hint {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 6px;
+      color: #555;
+      margin-top: 20px;
+      animation: blink 1.5s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ===== ОСНОВНОЙ САЙТ ===== */
+    body {
+      background-color: #000000;
+      font-family: 'Press Start 2P', 'Courier New', monospace;
+      color: #FFA500;
+      line-height: 1.6;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      letter-spacing: 0.5px; /* Чуточку отступа буква от буквы */
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .pixel-box {
+      border: 4px solid #FFFFFF;
+      padding: 16px 12px;
+      position: relative;
+      background-color: #000000;
+      box-shadow: 0 0 0 2px #000, 0 0 0 6px #FFFFFF;
+      margin: 4px;
+    }
+
+    .pixel-box::before {
+      content: "╔══════════════════╗";
+      display: block;
+      color: #FFFFFF;
+      font-size: 10px;
+      letter-spacing: 0;
+      white-space: pre;
+      position: absolute;
+      top: -14px;
+      left: 10px;
+      background: #000000;
+      padding: 0 4px;
+      pointer-events: none;
+    }
+
+    .pixel-box::after {
+      content: "╚══════════════════╝";
+      display: block;
+      color: #FFFFFF;
+      font-size: 10px;
+      letter-spacing: 0;
+      white-space: pre;
+      position: absolute;
+      bottom: -14px;
+      right: 10px;
+      background: #000000;
+      padding: 0 4px;
+      pointer-events: none;
+    }
+
+    .header-box {
+      text-align: center;
+    }
+
+    .divider {
+      text-align: center;
+      color: #FFFFFF;
+      font-size: 10px;
+      margin: 20px 0;
+      letter-spacing: 2px;
+      user-select: none;
+    }
+
+    h1 {
+      font-size: 16px;
+      color: #FFA500;
+      text-align: center;
+      margin-bottom: 16px;
+      line-height: 1.4;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    h2 {
+      font-size: 12px;
+      color: #FFFFFF;
+      margin: 24px 0 12px;
+      border-bottom: 2px dashed #FFFFFF;
+      padding-bottom: 6px;
+    }
+
+    h3 {
+      font-size: 10px;
+      color: #FFA500;
+      margin-top: 20px;
+      margin-bottom: 8px;
+    }
+
+    p {
+      font-size: 8px;
+      color: #FFA500;
+      margin-bottom: 12px;
+    }
+
+    .list-item {
+      font-size: 8px;
+      color: #FFA500;
+      margin-bottom: 8px;
+      display: flex;
+      gap: 6px;
+    }
+    .list-marker {
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .quote {
+      font-size: 10px;
+      color: #FFFFFF;
+      border-left: 4px solid #FFFFFF;
+      padding-left: 12px;
+      margin: 20px 0;
+      font-style: italic;
+      background: #111;
+      padding: 12px;
+    }
+
+    .highlight {
+      color: #FFFFFF;
+      font-weight: bold;
+    }
+
+    .img-placeholder {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #1a1a1a;
+      border: 2px solid #FFFFFF;
+      margin: 16px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 8px;
+      text-align: center;
+      padding: 10px;
+      box-shadow: 0 0 0 2px #000, 0 0 0 4px #FFFFFF;
+    }
+
+    .fake-btn {
+      display: block;
+      width: fit-content;
+      margin: 16px auto;
+      padding: 10px 20px;
+      border: 4px solid #FFFFFF;
+      background: #000;
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 8px;
+      text-align: center;
+      box-shadow: 4px 4px 0 #FFA500;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 7px;
+      color: #FFFFFF;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- СКРЫТЫЙ АУДИО-ПЛЕЕР -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="1.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- ЧЕКБОКС -->
+  <input type="checkbox" id="loading-done" class="loading-toggle">
+
+  <!-- ЭКРАН ЗАГРУЗКИ С ЗАПУСКОМ МУЗЫКИ -->
+  <label for="loading-done" class="loading-screen" onclick="document.getElementById('bg-music').play()">
+    <div class="loading-content">
+      <div class="loading-title">ЗАГРУЗКА<br>ИСТОРИИ<br>ОХОТНИКА</div>
+      <div class="loading-divider">═══ ═══ ═══</div>
+      <div class="loading-status">СИСТЕМА: ОК<br>ПАТРОНЫ: 24/30<br>СВЯЗЬ: СТАБИЛЬНО</div>
+      <div class="loading-divider">═══ ═══ ═══</div>
+      <div class="loading-ok">[ OK ]</div>
+      <div class="loading-hint">НАЖМИ В ЛЮБОМ МЕСТЕ</div>
+    </div>
+  </label>
+
+  <!-- ОСНОВНОЙ КОНТЕНТ -->
+  <div class="phone-frame">
+
+    <div class="pixel-box header-box">
+      <h1>ОТ БОЛОТ<br>ДО ПРИЛАВКА</h1>
+      <p style="margin-bottom:0;">как охотник на мутантов строит бизнес на трофеях</p>
+    </div>
+
+    <div class="img-placeholder">
+      <img src="1.gif" alt="Охотник" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+    </div>
+
+    <p>Ты месяцами режешь плоть на болотах, глушишь кабанов и мечтаешь завалить химеру. Твой дом — сырой схрон, твой лучший друг — Сайга. Ты охотник. Но рано или поздно наступает момент, когда ты смотришь на гору хвостов, когтей и шкур, и задаёшь себе вопрос:</p>
+
+    <div class="quote">
+      «Почему я убиваю мутантов за копейки, а какой-то барыга в баре продаёт это втридорога?»
+    </div>
+
+    <p>Всё. Этот вопрос — начало твоего бизнеса. Ты перестаёшь быть просто стволом и становишься системой. Сейчас разложу, как это выглядит шаг за шагом.</p>
+
+    <div class="divider">═══ ═══ ═══</div>
+
+    <h2>• ЭТАП ПЕРВЫЙ</h2>
+    <h3>ПАРАЛЛЕЛЬНАЯ ОХОТА</h3>
+
+    <p>Ты не бросаешь охоту сразу. Это было бы глупо. Ты умеешь только это. Но ты начинаешь охотиться с прицелом на ассортимент.</p>
+    <p>Раньше ты брал всё, что блестит, и нёс скупщику оптом. Теперь ты смотришь на добычу как на товарную матрицу:</p>
+
+    <div class="list-item"><span class="list-marker">></span> Хвосты собак — дешёвый масс-маркет. Расходник для новичков. Продаётся всегда.</div>
+    <div class="list-item"><span class="list-marker">></span> Кожа кабана — средний сегмент. Годится для брони, спрос стабильный.</div>
+    <div class="list-item"><span class="list-marker">></span> Когти кровососа — премиум. Требуют серьёзной подготовки, но и цена конская.</div>
+    <div class="list-item"><span class="list-marker">></span> Голова химеры — люкс. Штучный товар, который покупают раз в год, но за такие деньги, что можно месяц не работать.</div>
+
+    <p>Ты начинаешь охотиться не на всё подряд, а под будущий спрос. И вот тут происходит первый сдвиг в мозгах: ты из добытчика превращаешься в закупщика сырья для своего будущего магазина.</p>
+    <p><span class="highlight">Параллель из жизни:</span> Фермер, который раньше сдавал молоко оптом на завод, а теперь делает сыр и продаёт сам. Или плотник, который продавал доски, а начал делать мебель. Контроль над сырьём даёт тебе маржу, которую раньше забирал посредник.</p>
+
+    <div class="img-placeholder">
+      <img src="2.gif" alt="Охотник у костра" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+    </div>
+
+    <div class="divider">═══ ═══ ═══</div>
+
+    <h2>• ЭТАП ВТОРОЙ</h2>
+    <h3>ОТ РЮКЗАКА К ПРИЛАВКУ</h3>
+
+    <p>Продавать с рук у бара — это днище. Ты зависишь от погоды, от настроения охраны и от того, зайдёт ли сегодня кто-то с деньгами. Это не бизнес, это лотерея.</p>
+    <p>Нужна стационарная точка. Но не абы где, а там, где есть трафик охотников и покупателей. Идеально — рядом с переходом в локацию, богатую мутантами, или на подступах к бару.</p>
+    <p>Ты арендуешь угол (или договариваешься с местными за долю), ставишь ящик, раскладываешь товар. Всё. Ты теперь ритейлер.</p>
+    <p>Но здесь включается то, о чём ты не думал, когда бегал с Сайгой: <span class="highlight">Конкуренция.</span></p>
+
+    <div class="fake-btn">[ ДАЛЬШЕ ОЧЕНЬ ВАЖНО ]</div>
+
+    <div class="divider">═══ ═══ ═══</div>
+
+    <h2>• КОНКУРЕНЦИЯ</h2>
+    <h3>КАК НЕ СДОХНУТЬ, КОГДА ВСЕ ВОКРУГ ТОЖЕ С САЙГОЙ</h3>
+
+    <p>Ты не один такой умный. В Зоне всегда есть ещё три парня, которые тоже режут мутантов и тоже хотят продавать.</p>
+    <p><span class="highlight">Первый вид</span> — охотники-одиночки. Такие же как ты. Продают с рук, демпингуют. Их стратегия — объём.</p>
+    <p><span class="highlight">Второй вид</span> — бригады. Два-три ствола, работают сообща. Один стреляет, второй таскает, третий продаёт. У них выше КПД и ниже риски.</p>
+    <p><span class="highlight">Третий вид</span> — перекупы с точками. Те, кто уже сидит на прилавке и скупает у таких как ты оптом. У них нет риска встретиться с химерой, зато есть клиентская база.</p>
+    <p><span class="highlight">Параллель из жизни:</span> Любой рынок, от рыбацкого до IT-стартапов. Всегда есть три уровня игроков: одиночки-фрилансеры, команды-студии и платформы-агрегаторы. И каждый уровень сжирает маржу предыдущего.</p>
+
+    <div class="divider">═══ ═══ ═══</div>
+
+    <h2>• КАК ОТСТРОИТЬСЯ</h2>
+    <h3>ТВОЙ КОЗЫРЬ ПРОТИВ КОНКУРЕНТОВ</h3>
+
+    <p>Ты не можешь конкурировать с бригадой по объёму — их больше. Ты не можешь конкурировать с перекупом по ассортименту — у него налажена цепь поставок.</p>
+    <p>Но у тебя есть то, чего нет у них: <span class="highlight">знание продукта изнутри.</span></p>
+
+    <div class="quote">
+      «Вот этот хвост — с Дикой территории. Видишь, кончик обожжён? Это аномалия. Значит, огнестойкий, проверено.»
+    </div>
+
+    <p>Всё. Ты только что сделал экспертные продажи. Ты продаёшь не хвост, а результат и историю. Бригада так не умеет. Перекуп тем более. Они впаривают, ты — консультируешь. А доверие в Зоне стоит дороже патронов.</p>
+
+    <div class="img-placeholder">
+      <img src="3.gif" alt="Охотник у костра" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+    </div>
+
+    <div class="divider">═══ ═══ ═══</div>
+
+    <h2>• АССОРТИМЕНТ</h2>
+    <h3>КАК ПОДНЯТЬ СРЕДНИЙ ЧЕК</h3>
+
+    <p>Охотничья лавка не живёт одними хвостами. Маржинальность на них низкая, это просто ходовой товар для трафика. Бабки делаются на допах.</p>
+    <div class="list-item"><span class="list-marker">></span> <span class="highlight">Услуга разделки.</span> Притащил тушу кабана? Я разделаю, сниму шкуру, упакую.</div>
+    <div class="list-item"><span class="list-marker">></span> <span class="highlight">Крафт под заказ.</span> Из шкуры кабана — ремень. Из когтей кровососа — подвес на автомат.</div>
+    <div class="list-item"><span class="list-marker">></span> <span class="highlight">Обучение.</span> «Хочешь сам валить химер? Купи курс молодого охотника. Покажу точки, повадки, калибры.»</div>
+
+    <div class="divider">═══ ═══ ═══</div>
+
+    <h2>• МАРКЕТИНГ</h2>
+    <h3>САРАФАННОЕ РАДИО И РЕПУТАЦИЯ</h3>
+
+    <p>В Зоне нет глянцевых вывесок. Есть только репутация. И она работает лучше любой рекламы.</p>
+    <p><span class="highlight">Качество.</span> Товар без гнили, шкуры без дыр, когти целые.</p>
+    <p><span class="highlight">Постоянство.</span> Ты на точке каждый день в одно время. Это предсказуемость, а в хаосе Зоны она на вес золота.</p>
+    <p><span class="highlight">Связи.</span> Дружишь с осведомителем — он рекомендует тебя. Дружишь с барменом — он отправляет к тебе новичков.</p>
+    <p><span class="highlight">Параллель из жизни:</span> Малый бизнес в регионах. Ты не конкурируешь рекламным бюджетом, ты конкурируешь тем, что твоя шаурма вкусная и ты не хамишь клиентам.</p>
+
+    <div class="divider">═══ ═══ ═══</div>
+
+    <h2>• ИТОГ</h2>
+    <h3>БИЗНЕС-МОДЕЛЬ ОХОТНИКА</h3>
+    <p>Ты начинал как добытчик с Сайгой. Ты пришёл к тому, что у тебя:</p>
+    <div class="list-item"><span class="list-marker">></span> Стабильная точка с трафиком.</div>
+    <div class="list-item"><span class="list-marker">></span> Товарная матрица от масс-маркета до люкса.</div>
+    <div class="list-item"><span class="list-marker">></span> Экспертные продажи с историей и доверием.</div>
+    <div class="list-item"><span class="list-marker">></span> Допуслуги для повышения чека.</div>
+    <div class="list-item"><span class="list-marker">></span> Репутация, которая работает как пассивный маркетинг.</div>
+    <p>Ты больше не бегаешь за мутантом. Мутант сам приходит к тебе в виде денег.</p>
+
+    <div class="quote">
+      «Ребята, у меня щупальца кровососа, а у вас просто кальмары. Идите лесом.»
+    </div>
+
+    <div class="img-placeholder">
+      <img src="4.gif" alt="Охотник у костра" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+    </div>
+
+    <div class="footer">
+      ╔══════════════════╗<br>
+      // для ТГК Тут Всё Просто //<br>
+      ╚══════════════════╝
+    </div>
+
+  </div>
+
+</body>
+</html>
